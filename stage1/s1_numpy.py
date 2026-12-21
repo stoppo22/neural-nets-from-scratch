@@ -33,4 +33,18 @@ def matmul(A,B):
         
             
     
+def add_bias(A, b):
+    if A.shape[1] != b.shape[0]:
+        raise ValueError("Shape error")
     
+    out = np.zeros(A.shape)
+    
+    for i in range(A.shape[0]):
+        for j in range(A.shape[1]):
+            out[i,j] = A[i,j] + b[j]
+            
+    
+    return out
+
+def dense(X,W,b):
+    return add_bias(matmul(X,W),b)

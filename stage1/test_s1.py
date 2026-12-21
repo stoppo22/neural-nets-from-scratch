@@ -73,3 +73,62 @@ def test_ex3_matmul_wrong_shapes():
     B = np.array([[1, 2, 3], [4, 5, 6]])   # (2, 3) @ (2, 3) is not allowed
     with pytest.raises(ValueError):
         matmul(B, B)
+
+
+def test_ex4_add_bias_small():
+    from s1_numpy import add_bias
+    A = np.array([[1, 2], [3, 4]])
+    b = np.array([10, 20])
+    assert np.allclose(add_bias(A, b), [[11, 22], [13, 24]])
+
+
+def test_ex4_add_bias_matches_broadcasting():
+    from s1_numpy import add_bias
+    rng = np.random.default_rng(2)
+    X = rng.random((5, 3))
+    b = rng.random(3)
+    out = np.asarray(add_bias(X, b))
+    assert out.shape == (5, 3)
+    assert np.allclose(out, X + b)
+
+
+def test_ex4_add_bias_does_not_change_input():
+    from s1_numpy import add_bias
+    X = np.array([[1.0, 2.0], [3.0, 4.0]])
+    add_bias(X, np.array([10.0, 20.0]))
+    assert np.allclose(X, [[1, 2], [3, 4]])
+
+
+def test_ex4_add_bias_wrong_length():
+    import pytest
+    from s1_numpy import add_bias
+    X = np.array([[1, 2, 3], [4, 5, 6]])   # 3 columns
+    with pytest.raises(ValueError):
+        add_bias(X, np.array([10, 20]))    # only 2 numbers
+
+
+def test_ex5_dense_small():
+    from s1_numpy import dense
+    X = np.array([[1, 0, 2], [0, 1, 1]])     # 2 images, 3 pixels
+    W = np.array([[1, 0], [0, 1], [1, 1]])   # 3 pixels -> 2 neurons
+    b = np.array([1, -1])                    # one bias per neuron
+    assert np.allclose(dense(X, W, b), [[4, 1], [2, 1]])
+
+
+def test_ex5_dense_shape_and_numpy():
+    from s1_numpy import dense
+    rng = np.random.default_rng(3)
+    X = rng.random((5, 3))
+    W = rng.random((3, 4))
+    b = rng.random(4)
+    out = np.asarray(dense(X, W, b))
+    assert out.shape == (5, 4)
+    assert np.allclose(out, X @ W + b)
+
+
+def test_ex5_dense_wrong_shapes():
+    import pytest
+    from s1_numpy import dense
+    X = np.ones((5, 3))
+    with pytest.raises(ValueError):
+        dense(X, np.ones((4, 2)), np.ones(2))   # W must have 3 rows

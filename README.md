@@ -1,1 +1,1 @@
-# vesuvius
+# neural-nets-from-scratch
