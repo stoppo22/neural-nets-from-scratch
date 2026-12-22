@@ -34,3 +34,36 @@
 **Open questions**
 - How are the right weights found? (Training, from session 3.)
 - What is the extra step between two dense layers? (Session 2.)
+
+## 2026-12-22 — Session 2: neuron, ReLU, softmax
+
+**What I built**
+- `stage1/s2_neuron.py`, checked with 12 tests in `test_s2.py`:
+  - `neuron(x, w, b)`: weighted sum of the pixels, plus the bias once, then ReLU. Returns one number.
+  - `relu(Z)`: turns every negative number into 0, with `np.maximum`.
+  - `softmax_vector(z)`: turns the scores of one image into probabilities. It subtracts the biggest score first, so the exponentials never overflow.
+  - `softmax(Z)`: the same for many images, one row at a time.
+  - `forward(X, W1, b1, W2, b2)`: the whole network, dense → ReLU → dense → softmax.
+  - `predict(P)`: for each image, the index of the most likely class, with `np.argmax`.
+- `stage1/s2_demo.py`: a tiny network with weights chosen by hand. It looks at 2-pixel images and answers "is there exactly one line?". Result: `[0 1 1 0]`, all four correct.
+
+**What I understood**
+- A neuron has one weight per input and one bias. It gives one number for the whole image.
+- X has one image per row, W has one neuron per column, because `@` multiplies rows of the first matrix by columns of the second.
+- The first (hidden) layer looks at the pixels. Its output H has one number per hidden neuron: how much that neuron found the pattern it looks for. The second layer looks at H, not at the pixels.
+- Shapes for 100 MNIST images and 16 hidden neurons: X (100, 784), W1 (784, 16), H (100, 16), W2 (16, 10), P (100, 10).
+- Without ReLU, two dense layers are equivalent to a single one. With ReLU, a pattern that was not found counts as 0.
+- Experiment: I removed ReLU from the demo and the network got the empty image wrong. The second hidden neuron was -1 there, and subtracting it twice added 2 points to "line".
+- Softmax: exponential of every score, divided by the sum of the exponentials. The exponential makes everything positive. Only the differences between scores matter: `[5, 3]` and `[105, 103]` give the same probabilities.
+- Parameters are all the weights and biases. A 784-16-10 network has 12544 + 16 + 160 + 10 = 12730.
+
+**Where I got stuck (and what unblocked me)**
+- I computed one number per pixel instead of one per neuron, adding the bias to every product. Lesson: sum first, then add the bias once.
+- I counted 10 weights and 1 bias for 10 neurons on 784 pixels. Writing out two small neurons side by side made the count clear.
+- I did not see why ReLU was needed until I removed it and watched one answer break.
+- I wrote W2 as (784, 10). The shapes corrected me: `H @ W2` needs W2 to have 16 rows.
+- Bugs: `x.shape[1]` on a 1D vector, using `H` before creating it, and the typo `np.arrary`. Lesson: run the tests before saying "done", and read the error from the bottom.
+
+**Open questions**
+- How do we measure how wrong the network is? (Loss, session 3.)
+- How does training find the 12730 numbers? (Gradient descent, from session 3.)
