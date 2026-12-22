@@ -2,10 +2,6 @@ import numpy as np
 A = np.array([[1,2],[3,4]])
 x = np.array([1,2])
 
-print(A.shape)
-print(x.shape)
-print(A @ x)
-print(A * 2)
 
 def matvec(A,x):
     array = []

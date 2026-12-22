@@ -1,4 +1,5 @@
 import numpy as np
+from s1_numpy import dense
 
 
 def neuron(x, w, b):
@@ -30,3 +31,18 @@ def softmax(Z):
         result.append(softmax_vector(vector))
     
     return np.array(result)
+
+def forward(X, W1, b1, W2, b2):
+    Z1 = dense(X,W1,b1)# dense on X, with W1 and b1
+    H = relu(Z1)      # relu of Z1
+    Z2 = dense(H,W2,b2)    # dense on H, with W2 and b2
+    return softmax(Z2)  # softmax of Z2
+
+def predict(P):
+    # for each row of P: position of the biggest value (np.argmax)
+    # same pattern as your softmax: loop, append, np.array
+    arr = []
+    for row in P:
+        arr.append(np.argmax(row))
+        
+    return np.array(arr)
