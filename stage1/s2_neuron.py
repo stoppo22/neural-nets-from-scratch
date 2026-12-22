@@ -16,3 +16,11 @@ def relu(Z):
     # np.maximum compares every element of Z with one number
     
     return np.maximum(0,Z)
+
+def softmax_vector(z):
+    shifted = z - z.max()
+    exps = np.exp(shifted)
+    total = np.sum(exps)
+    result = np.array(exps/total)
+    return result
+    
