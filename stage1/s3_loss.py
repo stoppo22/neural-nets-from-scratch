@@ -29,3 +29,14 @@ def descend(f, x, lr, steps):
         x = x - (lr * slope(f,x))
     
     return x
+
+def gradient(f,w,h = 1e-5):
+    slopes = []
+    for i in range(w.shape[0]):
+        right = w.copy()
+        left = w.copy()
+        right[i]+=h
+        left[i]-=h
+        slopes.append((f(right)-f(left))/(2*h))
+    
+    return np.array(slopes)
