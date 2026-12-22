@@ -23,4 +23,10 @@ def softmax_vector(z):
     total = np.sum(exps)
     result = np.array(exps/total)
     return result
+
+def softmax(Z):
+    result = []
+    for vector in Z:
+        result.append(softmax_vector(vector))
     
+    return np.array(result)
