@@ -21,3 +21,11 @@ def slope(f, x, h=1e-5):
     # f: a function that takes one number and returns one number
     # return the approximate derivative of f at x
     return (f(x+h)-f(x-h)) / (2*h)
+
+def descend(f, x, lr, steps):
+    # repeat `steps` times: compute the slope at x, then update x
+    # return the final x
+    for _ in range(steps):
+        x = x - (lr * slope(f,x))
+    
+    return x
