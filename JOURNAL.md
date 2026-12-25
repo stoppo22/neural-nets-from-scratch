@@ -108,3 +108,57 @@
 **Open questions**
 - Dead neurons are still a bit unclear to me.
 - How can all the slopes be found with one pass forward and one backward? (Backpropagation, session 4.)
+
+## 2026-12-23 to 2026-12-25 — Session 4: chain rule and backpropagation by hand
+
+**What I did**
+- No new code: everything on paper, then checked with `slope` and `gradient` from session 3.
+- One forward pass and one backward pass on a tiny network: 2 pixels, 2 hidden neurons, 3 classes, 17 parameters. The slopes match `gradient` up to rounding.
+
+**What I understood**
+- The slope at a point is the derivative there: how much the output moves, divided by how much the input moves, for a very small move. For x² it is 2x.
+- Chain rule: along one path the slopes are multiplied, because each piece receives a move already scaled by the piece before it. For (3x + 1)² at x = 1: 3 · 8 = 24.
+- If a value reaches the loss through several paths, the slopes of the paths are added.
+- ReLU has slope 1 for a positive score and 0 for a negative one. With slope 0 the weights entering that neuron are not corrected for that image.
+- A neuron can be off for one image and on for another. It is dead only if its sum is negative for every image: then its weights never move again.
+- Softmax and cross-entropy together: the slope of the loss with respect to the scores is `p - answer`, probabilities minus the one-hot correct answer.
+- A training step has three parts:
+  - forward: computes the values, up to the loss (how wrong is the network?);
+  - backward: computes the slopes (how much does each weight matter?);
+  - update: `w = w - lr * slope`.
+- Rules for the backward pass:
+  - weight: value entering the weight · slope of the score it reaches;
+  - bias: same as a weight whose input is always 1;
+  - hidden neuron: sum over the classes of weight · slope of that score.
+- The backward pass starts from the loss because every slope needs the ones closer to the loss.
+- One backward pass gives one small step, not the final weights. Then everything is computed again, because the slopes have changed.
+- `gradient` runs the network twice per parameter. Backpropagation finds all the slopes with one forward and one backward pass.
+
+**The network I solved by hand**
+
+x = [0.2, 1], all biases 0, correct class 1.
+
+| | values |
+|---|---|
+| hidden neurons | A = 3, B = 0 (its sum is -1.8) |
+| scores | -1.2, 2.1, 0.6 |
+| probabilities | 0.029, 0.794, 0.177 |
+| loss | 0.231 |
+
+| parameters | slopes |
+|---|---|
+| scores, and biases of the classes | 0.029, -0.206, 0.177 |
+| weights from A to the classes | 0.088, -0.619, 0.531 |
+| weights from the pixels to A | -0.024, -0.121 |
+| bias of A | -0.121 |
+| everything entering or leaving B | 0 |
+
+**Where I got stuck (and what unblocked me)**
+- Direction of the update: twice I read a negative slope as "decrease". The sign says what the loss does when the weight goes up. Negative means the loss goes down, so the weight must go up.
+- I kept multiplying through a ReLU with a negative score as if its slope were 1. Following the numbers (-2 to -1.97, both become 0) showed that nothing passes.
+- I did not see why a neuron's output is multiplied by different numbers. A neuron sends the same value to every class; the weight on each line says how much it counts for that class.
+- I thought the weights had to "know" the classes. They start random, and training corrects them using the right answers we provide.
+
+**Open questions**
+- I still tend to say that the forward pass computes the slopes. It computes the values; the slopes come from the backward pass.
+- How do these rules become matrix code? (Session 5.)
