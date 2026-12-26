@@ -162,3 +162,44 @@ x = [0.2, 1], all biases 0, correct class 1.
 **Open questions**
 - I still tend to say that the forward pass computes the slopes. It computes the values; the slopes come from the backward pass.
 - How do these rules become matrix code? (Session 5.)
+
+## 2026-12-25 to 2026-12-26 — Session 5: backpropagation in NumPy
+
+**What I built**
+- `stage1/s5_backprop.py`, checked with 15 tests in `test_s5.py`. Every piece of the network is a class with a `forward` and a `backward`:
+  - `Square`: warm-up on x², one number.
+  - `ReLU`: lets a slope through if the score was positive, blocks it if it was negative.
+  - `SoftmaxCrossEntropy`: scores to probabilities to mean loss; backward is `(P - answer) / number of images`.
+  - `Linear`: one layer of weights. Backward saves `dW` and `db`, and returns the slope of its input.
+  - `Network`: the four pieces in a row, forward in order and backward in reverse.
+- I got the skeleton of `Network` and of part of `Linear`, and filled it in.
+
+**Result**
+- On the network of session 4 the code gives the numbers I found on paper: loss 0.231 and the same slopes for all 17 parameters.
+- One update with learning rate 1 takes the loss from 0.231 to 0.005.
+
+**What I understood**
+- Three different things: **weights** are what the network learns, **values** are what flows forward for one image, **slopes** say how much the loss moves if one of those numbers moves.
+- `forward` saves its input in `self`, because `backward` needs it. Calling `backward` first cannot work.
+- Every `backward` does the same thing: take the slope that arrives from the right, multiply by its own slope, pass it to the left.
+- ReLU: the score of the forward pass decides if the door is open, and it is the same door on the way back. A negative slope arriving from the right does not close it.
+- Cross-entropy is the loss from session 3: `-log` of the probability of the correct class. The slope of the correct class is always negative, so its score goes up.
+- The slopes are divided by the number of images because the loss is a mean.
+- `Linear`, with Z = X @ W + b:
+  - `dW = X.T @ dZ`: pixel times slope of the neuron it reaches, summed over the images. Same shape as W, however many images there are.
+  - `db = dZ.sum(axis=0)`: the bias is only added, so its own slope is 1.
+  - `dX = dZ @ W.T`: one input reaches several neurons, so its paths are summed.
+- Shapes: Z is (images, neurons), W and dW are (pixels, neurons).
+- Classes: `__init__` runs once, when the object is created; `self.x` is the memory of that object; two objects of the same class do not share it. It was my first time working with classes.
+
+**Where I got stuck (and what unblocked me)**
+- I thought `backward` had to return one number. It returns an array, one slope per neuron.
+- In ReLU I multiplied by the score instead of by 1 or 0, and used `if` on a whole array. `dH * (Z > 0)` does it for all the neurons.
+- `dZ[y]` takes whole rows. One cell needs row and column: `dZ[i, y[i]]`.
+- I wrote `X @ dZ` without the transpose. Checking that `dW` has the shape of `W` finds the mistake.
+- I confused creating a piece, `ReLU()`, with using the function `relu`.
+- Weights, values and slopes were mixed up in my head until I saw them in one drawing, with a full step: value 30, slope 10, weight from 3 to 2.9, value 29.
+
+**Open questions**
+- Can I write `ReLU` and `Linear` from an empty file, without help? (Start of session 6.)
+- The tests only cover two small examples. How do I check that every slope is right on any network? (Gradient check, session 6.)
