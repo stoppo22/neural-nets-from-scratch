@@ -238,3 +238,40 @@ x = [0.2, 1], all biases 0, correct class 1.
 **Open questions**
 - Can I write the backward of `Linear` without any help?
 - Does the network learn on real images? (MNIST, session 7.)
+
+## 2026-12-28 — Session 7: training on MNIST
+
+**What I built**
+- `Linear.forward` without Python loops: `X @ W + b`. Before, 64 images took about one second.
+- `stage1/src/s7_mnist.py`, checked with the 12 tests in `test_s7.py`:
+  - `prepare(images)`: from (n, 28, 28) with numbers 0-255 to (n, 784) with numbers 0-1.
+  - `accuracy(P, y)`: fraction of images where the biggest probability is the right digit.
+  - `make_network(rng)`: 784 → 128 → 10, small random weights, biases at zero.
+  - `train_step(net, X, y, lr)`: forward, backward, move all weights and biases.
+  - `train_epoch(net, X, y, lr, batch_size, rng)`: one pass over all the images, shuffled, 64 at a time.
+- `stage1/src/s7_train.py`: 10 epochs on 60,000 images, then the plot in `stage1/figures/s7_training.png`.
+- A README with the result, the network and how to run it.
+
+**Result**
+- **97.26% on the 10,000 test images** (learning rate 0.1, batch size 64, seed 0). That is 274 mistakes.
+- Before training: 9.9%, like guessing. After the first epoch: 92.36%.
+- Training loss: 2.30 at the start, 0.547 in epoch 1, 0.067 in epoch 10.
+
+**What I understood**
+- The slope of an input of a layer: weight times slope of each neuron it reaches, then add. This is what `backward` returns, and the first layer needs it.
+- Weights start random because equal neurons would stay equal. They start small so that the first loss is 2.30: with big weights the network is 99% sure of random answers and the loss is 112.
+- Biases can start at zero: the weights already make the neurons different.
+- `W - lr * dW` moves every weight at once, each one by its own slope.
+- A batch is the group of images I look at before one correction. An epoch is one pass over all the images.
+- Training and testing are two moments. `train_epoch` changes the weights, the test only gives a grade.
+
+**Where I got stuck (and what unblocked me)**
+- I did not remember `Linear.backward`. One weight and two images, with numbers, brought back `dW` and `db`.
+- The batch slice: I wrote `order[start:batch_size] + start`. A table with 6 images showed that the end of the slice has to move too.
+- `X[idx]` with a list takes whole rows. I needed the example on a small array first.
+- I used `y_train` to grade the test images. The shapes in the error, (10000,) and (60000,), showed the mistake.
+- `accuracies.append(accuracies)` put the list inside itself and the plot never finished.
+
+**Open questions**
+- What happens with other learning rates?
+- Would the network do as well with only 1,000 training images? (Session 8.)
