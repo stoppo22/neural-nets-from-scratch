@@ -19,3 +19,22 @@ def make_network(rng):
     b2 = np.zeros(10)
     
     return Network(W1, b1, W2, b2)
+
+def train_step(net,X,y,lr):
+    loss = net.forward(X,y)
+    net.backward()
+    net.linear1.W = net.linear1.W - (lr * net.linear1.dW)
+    net.linear1.b = net.linear1.b - (lr * net.linear1.db)
+    net.linear2.W = net.linear2.W - (lr * net.linear2.dW)
+    net.linear2.b = net.linear2.b - (lr * net.linear2.db)
+    return loss
+
+def train_epoch(net,X,y,lr,batch_size,rng):
+    n = X.shape[0]
+    order = rng.permutation(n)
+    losses = []
+    for start in range(0,n,batch_size):
+        idx = order[start:batch_size+start] 
+        losses.append(train_step(net,X[idx],y[idx],lr))
+
+    return np.mean(losses)
