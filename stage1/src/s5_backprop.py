@@ -1,5 +1,5 @@
 import numpy as np
-from s1_numpy import dense
+
 from s2_neuron import relu, softmax
 from s3_loss import loss
 
@@ -45,7 +45,7 @@ class Linear:
     
     def forward(self,X):
         self.X = X
-        return dense(self.X,self.W,self.b)
+        return (self.X @ self.W ) + self.b
     
     def backward(self, dZ):
         self.dW = self.X.T @ dZ
