@@ -113,7 +113,7 @@
 
 **What I did**
 - No new code: everything on paper, then checked with `slope` and `gradient` from session 3.
-- One forward pass and one backward pass on a tiny network: 2 pixels, 2 hidden neurons, 3 classes, 17 parameters. The slopes match `gradient` up to rounding.
+- One forward pass and one backward pass on a tiny network: 2 pixels, 2 hidden neurons, 3 classes, 15 parameters. The slopes match `gradient` up to rounding.
 
 **What I understood**
 - The slope at a point is the derivative there: how much the output moves, divided by how much the input moves, for a very small move. For x² it is 2x.
@@ -175,7 +175,7 @@ x = [0.2, 1], all biases 0, correct class 1.
 - I got the skeleton of `Network` and of part of `Linear`, and filled it in.
 
 **Result**
-- On the network of session 4 the code gives the numbers I found on paper: loss 0.231 and the same slopes for all 17 parameters.
+- On the network of session 4 the code gives the numbers I found on paper: loss 0.231 and the same slopes for all 15 parameters.
 - One update with learning rate 1 takes the loss from 0.231 to 0.005.
 
 **What I understood**
@@ -203,3 +203,38 @@ x = [0.2, 1], all biases 0, correct class 1.
 **Open questions**
 - Can I write `ReLU` and `Linear` from an empty file, without help? (Start of session 6.)
 - The tests only cover two small examples. How do I check that every slope is right on any network? (Gradient check, session 6.)
+
+
+## 2026-12-27 to 2026-12-28 — Session 6: gradient check
+
+**What I built**
+- `stage1/src/s6_rewrite.py`: `ReLU` and `Linear` again, from an empty file. `ReLU` and the forward of `Linear` without help. For the backward of `Linear` I needed the explanation again.
+- `stage1/src/s6_gradcheck.py`, checked with the tests in `test_s6.py`:
+  - `relative_error(a, b)`: biggest difference divided by biggest number. Close to 0 means the two arrays agree.
+  - `numeric_slopes(net, w, X, y)`: the slope of every weight by brute force. Move one weight by a tiny `h` to the right and to the left, run `forward` twice, put the weight back.
+  - `gradient_check(net, X, y)`: compares the slopes of `backward` with the brute-force ones, for `W` and `b` of both layers, and returns the worst error.
+- Split `stage1` into `src` (code) and `tests`, with a `pytest.ini` so that pytest finds the code.
+
+**Result**
+- My backward from session 5 is right: the relative error is about 1e-10 on the network from paper and on three random networks.
+- The check also finds mistakes made on purpose: a wrong sign gives 2, a ReLU that never closes gives 0.38.
+
+**What I understood**
+- A wrong backward gives no Python error. The network just learns badly, so I need a check before training.
+- Brute force only uses `forward`, so a mistake in `backward` cannot fool it.
+- Why the slope of a weight is pixel times slope of the neuron: the pixel says how much the neuron moves when the weight moves, the slope says how much the loss moves for each unit of the neuron.
+- A pixel reaches several neurons: multiply along each path, then add the paths.
+- `w` is the same array that the network uses, so changing `w[pos]` changes the network. If I don't put the old value back, the other slopes are computed on a different network.
+- The check returns the biggest of the four errors, because one wrong array is enough to break training.
+- Brute force needs 2 forward passes per weight: 200,000 for 100,000 weights. Backpropagation needs one forward and one backward for all of them. So: brute force to check, backpropagation to train.
+
+**Where I got stuck (and what unblocked me)**
+- I could compute `dW` but did not know why I was multiplying. Two arrows unblocked me: weight → neuron → loss.
+- I did not see the point of `relative_error` until I saw what `a` and `b` are: the same slopes, computed in two ways.
+- `max()` of Python fails on a matrix. `.max()` of NumPy works with any shape.
+- `numeric_slopes` looked hard until I compared it with `slope` from session 3: `x` is `w[pos]`, `f` is `net.forward(X, y)`.
+- I had forgotten what `forward`, `backward` and `linear2` do inside `Network`. A drawing of the four pieces in a row brought it back.
+
+**Open questions**
+- Can I write the backward of `Linear` without any help?
+- Does the network learn on real images? (MNIST, session 7.)
